@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="styles.css" />
+    <script
+      src="https://kit.fontawesome.com/74f8254e6c.js"
+      crossorigin="anonymous"
+    ></script>
+    <title>Lista de Tarefas</title>
+  </head>
+  <body>
+    <main>
+      <section class="wrapper">
+        <header>
+          <span>Lista de Tarefas</span>
+        </header>
+
+        <section class="taskListHeader" aria-hidden="true">
+          <span></span>
+          <span>Nome</span>
+          <span>Data limite</span>
+          <span>Custo</span>
+          <span>Ações</span>
+        </section>
+
+        <section class="taskList">
+          <section class="cardRow"></section>
+        </section>
+
+        <section class="footer">
+          <span class="priceSum"></span>
+          <button command="show-modal" commandfor="newTask">Incluir</button>
+        </section>
+
+        <dialog id="newTask">
+          <form class="taskForm">
+            <h2>Nova tarefa</h2>
+            <label for="nome">Nome</label>
+            <input type="text" id="nome" class="nome" required />
+
+            <label for="preco">Custo</label>
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              id="preco"
+              class="preco"
+              required
+            />
+
+            <label for="data_limite">Data limite</label>
+            <input type="date" id="data_limite" class="data_limite" required />
+
+            <div class="dialogActions">
+              <button type="button" onclick="this.closest('dialog').close()">
+                Cancelar
+              </button>
+              <button type="submit">Salvar</button>
+            </div>
+          </form>
+
+          <p id="msg" aria-live="polite"></p>
+        </dialog>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
