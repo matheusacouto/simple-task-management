@@ -20,18 +20,22 @@ const defaultOrigins = [
   "http://127.0.0.1:3000",
   "http://localhost:3000",
 ];
-const allowedOrigins = process.env.CORS_ORIGINS
+const envOrigins = process.env.CORS_ORIGINS
   ? process.env.CORS_ORIGINS.split(",").map((item) => item.trim())
-  : defaultOrigins;
+  : [];
+
+function isAllowedOrigin(origin) {
+  if (!origin) return true;
+  if (defaultOrigins.includes(origin)) return true;
+  if (envOrigins.includes(origin)) return true;
+  if (/^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin)) return true;
+  return false;
+}
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
-        callback(null, true);
-        return;
-      }
-      callback(new Error("Not allowed by CORS"));
+      callback(null, isAllowedOrigin(origin));
     },
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
   }),
