@@ -147,7 +147,7 @@ app.patch("/api/tarefas/:id", async (req, res) => {
   if (!nomeLimpo) {
     return res.status(400).json({ error: "Nome inválido" });
   }
-  if (!Number.isFinite(custoNumero) || custoNumero <= 0) {
+  if (!Number.isFinite(custoNumero) || custoNumero < 0) {
     return res.status(400).json({ error: "Custo inválido" });
   }
   if (!dataValida) {
@@ -202,11 +202,15 @@ app.put("/api/tarefas/reordenar", async (req, res) => {
   try {
     await client.query("BEGIN");
 
-    const totalResult = await client.query("SELECT COUNT(*)::int AS total FROM tarefas");
+    const totalResult = await client.query(
+      "SELECT COUNT(*)::int AS total FROM tarefas",
+    );
     const total = totalResult.rows[0].total;
     if (total !== ids.length) {
       await client.query("ROLLBACK");
-      return res.status(400).json({ error: "ids deve conter todas as tarefas" });
+      return res
+        .status(400)
+        .json({ error: "ids deve conter todas as tarefas" });
     }
 
     const existingResult = await client.query(
@@ -266,9 +270,10 @@ app.delete("/api/tarefas/:id", async (req, res) => {
     const removedOrder = current.rows[0].ordem;
 
     await client.query("DELETE FROM tarefas WHERE id = $1", [id]);
-    await client.query("UPDATE tarefas SET ordem = ordem - 1 WHERE ordem > $1", [
-      removedOrder,
-    ]);
+    await client.query(
+      "UPDATE tarefas SET ordem = ordem - 1 WHERE ordem > $1",
+      [removedOrder],
+    );
 
     await client.query("COMMIT");
     return res.status(204).send();
