@@ -13,6 +13,7 @@ const priceSumEl = document.querySelector(".priceSum");
 const nomeEl = document.querySelector("#nome");
 const custoEl = document.querySelector("#preco");
 const dataEl = document.querySelector("#data_limite");
+const MAX_CUSTO = 99_999_999.99;
 
 const msg = document.querySelector("#msg");
 let editingTaskId = null;
@@ -56,21 +57,41 @@ async function parseApiError(res, { method, fallback }) {
   return new Error(`Não foi possível ${action}: ${statusMessage}`);
 }
 
+function validateCusto(value) {
+  const texto = String(value ?? "").trim();
+  if (!texto) {
+    return { ok: false, error: "Informe um custo maior ou igual a zero." };
+  }
+  if (!/^\d+(\.\d{1,2})?$/.test(texto)) {
+    return { ok: false, error: "Use no máximo 2 casas decimais no custo." };
+  }
+
+  const numero = Number(texto);
+  if (!Number.isFinite(numero) || numero < 0) {
+    return { ok: false, error: "Informe um custo maior ou igual a zero." };
+  }
+  if (numero > MAX_CUSTO) {
+    return { ok: false, error: `Custo máximo: ${MAX_CUSTO}.` };
+  }
+
+  return { ok: true, value: texto };
+}
+
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
 
   const nome = nomeEl.value.trim();
   const custo = custoEl.value;
   const data_limite = dataEl.value;
+  const custoValidado = validateCusto(custo);
 
   if (!nome) return setMsg("Informe o nome.", "erro");
-  if (!custo || Number(custo) <= 0)
-    return setMsg("Informe um custo maior que 0.", "erro");
+  if (!custoValidado.ok) return setMsg(custoValidado.error, "erro");
   if (!data_limite) return setMsg("Informe a data limite.", "erro");
 
   const payload = {
     nome,
-    custo: Number(custo),
+    custo: custoValidado.value,
     data_limite,
   };
 
@@ -220,6 +241,7 @@ function renderList(list) {
             <section class="cardRow" data-ordem-id="${ordem}">
                 <section class="taskCard ${highlightClass}" data-id="${id}" data-nome="${escapeAttr(nome)}" data-custo="${escapeAttr(item.custo)}" data-data-limite="${escapeAttr(dataIso)}">
                     <div class="dragIcon"><i class="fa-solid fa-arrows-up-down-left-right"></i></div>
+                    <div class="id">${id}</div>
                     <div class="name">${nome}</div>
                     <div class="date">${data}</div>
                     <div class="price">${preco}</div>
